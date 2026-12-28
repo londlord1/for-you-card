@@ -7,6 +7,8 @@
 <meta name="theme-color" content="#1c0712">
 <meta name="description" content="Ты — самое красивое, что со мной случилось. Нажми на сердце ❤">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Для тебя">
 <meta property="og:title" content="Для тебя ❤️">
 <meta property="og:description" content="Ты — самое красивое, что со мной случилось. Нажми на сердце ❤">
 <meta property="og:image" content="https://londlord1.github.io/for-you-card/og.jpg">
@@ -14,6 +16,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://londlord1.github.io/for-you-card/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Для тебя ❤️">
+<meta name="twitter:description" content="Ты — самое красивое, что со мной случилось. Нажми на сердце ❤">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9D%A4%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
 <link rel="stylesheet" href="https://fonts.bunny.net/css?family=cormorant-garamond:500,600,700,500i,600i,700i|manrope:500,600">
@@ -181,6 +185,49 @@ body {
   display: inline-block; vertical-align: -.06em; margin-left: .18em;
   filter: drop-shadow(0 0 10px rgba(255, 120, 150, .65));
 }
+#secretLine { display: inline; }
+
+/* точки-индикаторы секретных строк */
+.dots {
+  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+  display: flex; gap: 7px; opacity: 0; transition: opacity .5s ease;
+}
+.dots.is-on { opacity: 1; }
+.dots i {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(255, 222, 200, .28);
+  transition: background .3s ease, transform .3s ease, box-shadow .3s ease;
+}
+.dots i.on { background: #ffd9a8; transform: scale(1.3); box-shadow: 0 0 8px rgba(255, 217, 168, .7); }
+
+/* кнопка звука */
+.sound {
+  position: fixed; top: 24px; right: 26px; z-index: 7;
+  width: 40px; height: 40px; padding: 0; border-radius: 50%;
+  border: 1px solid rgba(236, 200, 132, .4);
+  background: rgba(30, 9, 18, .35);
+  color: #f3d7a0; cursor: pointer;
+  display: grid; place-items: center;
+  -webkit-tap-highlight-color: transparent; outline: none;
+  transition: background .25s ease, color .25s ease, transform .2s ease, box-shadow .25s ease, border-color .25s ease;
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+.sound svg { width: 21px; height: 21px; display: block; }
+.sound .s-waves { opacity: 0; transition: opacity .2s ease; }
+.sound .s-slash { opacity: 1; transition: opacity .2s ease; }
+.sound.is-on .s-waves { opacity: 1; }
+.sound.is-on .s-slash { opacity: 0; }
+.sound.is-on {
+  background: linear-gradient(135deg, #f7e2b6 0%, #eac57e 48%, #d5a55d 100%);
+  border-color: rgba(255, 232, 190, .9);
+  color: #48111f;
+  box-shadow: 0 10px 24px -10px rgba(234, 197, 126, .65), inset 0 1px 0 rgba(255, 255, 255, .65);
+}
+.sound:active { transform: scale(.94); }
+.sound:focus-visible { outline: 2px solid #f3d7a0; outline-offset: 3px; }
+@media (max-width: 420px) {
+  .sound { top: 18px; right: 18px; width: 38px; height: 38px; }
+}
 
 /* ---------- Появление при загрузке ---------- */
 .up { opacity: 0; animation: upIn .95s cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0s); }
@@ -316,6 +363,7 @@ body {
   .hint { animation: none !important; }
   .secret { transition: opacity .01s linear !important; }
   .heart-hit { transition: none !important; }
+  .sound, .dots i { transition: none !important; }
   .mascot, .mascot .m-head, .mascot .m-desk, .mascot .m-bang, .mascot .m-eyes-open, .mascot .m-eyes-squint, .mascot .m-mini { transition: none !important; animation: none !important; }
 }
 </style>
@@ -327,6 +375,17 @@ body {
 <div class="spot" aria-hidden="true"></div>
 <div class="petals" id="petals" aria-hidden="true"></div>
 <div class="frame" aria-hidden="true"></div>
+
+<button class="sound" id="soundBtn" type="button" aria-label="Включить звук" aria-pressed="false">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4.5 9.2 H8 L12.2 5.4 V18.6 L8 14.8 H4.5 Z" fill="currentColor"/>
+    <g class="s-waves" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <path d="M15.2 9.4 a3.8 3.8 0 0 1 0 5.2"/>
+      <path d="M17.8 7 a6.8 6.8 0 0 1 0 10"/>
+    </g>
+    <line class="s-slash" x1="4.5" y1="4.5" x2="19.5" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+</button>
 
 <main class="stage">
 
@@ -346,7 +405,8 @@ body {
 
   <div class="foot up" style="--d:.54s">
     <p class="hint" id="hint">нажми на сердце</p>
-    <p class="secret" id="secret" aria-live="polite" aria-hidden="true">Если ты сейчас улыбнулась — значит, всё не зря<svg class="s-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.2-4.7-9.7-8.5C.5 9.6 2.1 5.4 5.8 4.6c2.1-.5 4.2.3 5.4 2 .9-1.7 3-2.5 5.1-2 3.7.8 5.3 5 3.5 7.9C19.2 16.3 12 21 12 21z"/></svg></p>
+    <p class="secret" id="secret" aria-live="polite" aria-hidden="true"><span id="secretLine">Если ты сейчас улыбнулась — значит, всё не зря</span><svg class="s-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.2-4.7-9.7-8.5C.5 9.6 2.1 5.4 5.8 4.6c2.1-.5 4.2.3 5.4 2 .9-1.7 3-2.5 5.1-2 3.7.8 5.3 5 3.5 7.9C19.2 16.3 12 21 12 21z"/></svg></p>
+    <div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
   </div>
 
 </main>
@@ -438,6 +498,9 @@ body {
   var heartHit = $('#heartHit');
   var hint = $('#hint');
   var secret = $('#secret');
+  var secretLine = $('#secretLine');
+  var dots = $('#dots');
+  var soundBtn = $('#soundBtn');
 
   /* ---------- Указатель: параллакс и подсветка ---------- */
   var P = { tx: 0, ty: 0 };
@@ -524,6 +587,7 @@ body {
     var W = 0, H = 0, dpr = 1;
     var T = 0, intro = 0, boost = 0, flash = 0;
     var sx = 0, sy = 0, last = 0, running = false, raf = 0;
+    var orbitHearts = [], love = 0;
 
     // единичное сердце: центр визуальных масс в (0,0), ширина ~1.88, высота ~1.7
     var UNIT = (function () {
@@ -593,7 +657,7 @@ body {
       /* 1. тёплый ореол */
       var auraR = s * 1.5 * (1 + bC * 0.03);
       var aura = ctx.createRadialGradient(cx, cy, s * 0.1, cx, cy, auraR);
-      aura.addColorStop(0, 'rgba(255, 118, 142, ' + ((0.34 + 0.10 * bC + 0.18 * flash) * appear).toFixed(3) + ')');
+      aura.addColorStop(0, 'rgba(255, 118, 142, ' + ((0.34 + 0.10 * bC + 0.18 * flash + 0.012 * love) * appear).toFixed(3) + ')');
       aura.addColorStop(0.45, 'rgba(255, 84, 118, ' + ((0.12 + 0.06 * bC + 0.08 * flash) * appear).toFixed(3) + ')');
       aura.addColorStop(1, 'rgba(255, 84, 118, 0)');
       ctx.fillStyle = aura;
@@ -631,6 +695,25 @@ body {
             : 'rgba(255, 160, 178, ' + (tw * 0.85).toFixed(3) + ')';
           ctx.beginPath(); ctx.arc(ox, oy, 0.9 + rnd(j * 3.3) * 1.6, 0, Math.PI * 2); ctx.fill();
         }
+      }
+
+      /* 3b. сердечки, которые собираются на орбите с каждым нажатием */
+      for (var oh_i = 0; oh_i < orbitHearts.length; oh_i++) {
+        var oh = orbitHearts[oh_i];
+        var oa = oh.a0 + tt * oh.sp;
+        var ohx = cx + Math.cos(oa) * s * 1.24 * oh.kk;
+        var ohy = cy + Math.sin(oa) * s * 0.60 * oh.kk + Math.sin(tt * 0.9 + oh.w) * 2.5;
+        var ohs = s * oh.sz * appear;
+        if (ohs < 0.5) continue;
+        ctx.save();
+        ctx.translate(ohx, ohy);
+        ctx.rotate(Math.sin(tt * 1.1 + oh.w) * 0.35);
+        ctx.scale(ohs, ohs);
+        ctx.fillStyle = oh.col
+          ? 'rgba(255, 217, 160, ' + (0.92 * appear).toFixed(3) + ')'
+          : 'rgba(255, 150, 172, ' + (0.94 * appear).toFixed(3) + ')';
+        ctx.fill(UNIT);
+        ctx.restore();
       }
 
       /* 4. маленькие сердечки, улетающие вверх */
@@ -692,6 +775,13 @@ body {
       ctx.beginPath();
       ctx.arc(-0.52, -0.34, 0.045, 0, Math.PI * 2);
       ctx.fill();
+
+      /* дышащее ядро внутри */
+      var core = ctx.createRadialGradient(-0.04, -0.06, 0.02, 0, 0, 0.62);
+      core.addColorStop(0, 'rgba(255, 238, 228, ' + (0.16 + 0.22 * Math.min(1, bC)).toFixed(3) + ')');
+      core.addColorStop(1, 'rgba(255, 238, 228, 0)');
+      ctx.fillStyle = core;
+      ctx.fillRect(-0.8, -0.8, 1.6, 1.6);
 
       /* пробегающий блик */
       var sp = (tt % 3.4) / 3.4;
@@ -755,7 +845,22 @@ body {
     else { draw(0); start(); }
 
     return {
-      tap: function () { boost = Math.max(boost, 1.05); flash = 1; },
+      tap: function () {
+        boost = Math.max(boost, 1.05);
+        flash = 1;
+        if (love < 12) love++;
+        if (orbitHearts.length < 14) {
+          var k = orbitHearts.length;
+          orbitHearts.push({
+            a0: k * 2.39996 + 0.7,
+            sp: (0.22 + rnd(k * 3.7 + 2) * 0.26) * (k % 2 === 0 ? 1 : -1),
+            kk: 0.84 + rnd(k * 5.1 + 3) * 0.26,
+            sz: 0.060 + rnd(k * 2.2 + 1) * 0.03,
+            col: k % 3 === 0,
+            w: rnd(k * 4.4) * 6.28
+          });
+        }
+      },
       resize: resize
     };
   }
@@ -768,7 +873,7 @@ body {
     if (!ctx) return;
 
     var W = 0, H = 0, dpr = 1, T = 0, sx = 0, sy = 0, last = 0, running = false, raf = 0;
-    var N = 64, dots = [];
+    var N = 64, dots = [], meteors = [], nextMeteor = 3.2;
     for (var i = 0; i < N; i++) {
       var big = i % 9 === 0;
       dots.push({
@@ -789,7 +894,8 @@ body {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function drawBg() {
+    function drawBg(dt) {
+      dt = dt || 0;
       ctx.clearRect(0, 0, W, H);
       for (var i = 0; i < N; i++) {
         var d = dots[i];
@@ -808,6 +914,39 @@ body {
           ctx.beginPath(); ctx.arc(px, py, d.r, 0, Math.PI * 2); ctx.fill();
         }
       }
+
+      /* падающие звёзды */
+      if (dt > 0 && T > nextMeteor) {
+        nextMeteor = T + 5.5 + rnd(T * 1.37) * 4.5;
+        var fromLeft = rnd(T * 1.7) > 0.42;
+        var speed = 520 + rnd(T * 4.3) * 260;
+        meteors.push({
+          x: fromLeft ? -0.08 * W + rnd(T * 2.3) * 0.5 * W : 0.55 * W + rnd(T * 2.3) * 0.55 * W,
+          y: rnd(T * 3.1) * 0.32 * H,
+          vx: (fromLeft ? 1 : -1) * speed,
+          vy: speed * (0.42 + rnd(T * 5.1) * 0.14),
+          life: 0, max: 0.95
+        });
+      }
+      for (var mi = meteors.length - 1; mi >= 0; mi--) {
+        var mt = meteors[mi];
+        mt.life += dt;
+        mt.x += mt.vx * dt; mt.y += mt.vy * dt;
+        if (mt.life >= mt.max) { meteors.splice(mi, 1); continue; }
+        var pr = mt.life / mt.max;
+        var a = Math.sin(Math.min(1, pr * 1.12) * Math.PI) * 0.85;
+        var spd = Math.sqrt(mt.vx * mt.vx + mt.vy * mt.vy) || 1;
+        var ux = mt.vx / spd, uy = mt.vy / spd;
+        var tail = 62 + 46 * pr;
+        var tx = mt.x - ux * tail, ty = mt.y - uy * tail;
+        var mg = ctx.createLinearGradient(mt.x, mt.y, tx, ty);
+        mg.addColorStop(0, 'rgba(255, 240, 214, ' + a.toFixed(3) + ')');
+        mg.addColorStop(1, 'rgba(255, 240, 214, 0)');
+        ctx.strokeStyle = mg; ctx.lineWidth = 1.7; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(mt.x, mt.y); ctx.lineTo(tx, ty); ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 250, 238, ' + a.toFixed(3) + ')';
+        ctx.beginPath(); ctx.arc(mt.x, mt.y, 2.0, 0, Math.PI * 2); ctx.fill();
+      }
     }
 
     function loop(now) {
@@ -817,7 +956,7 @@ body {
       T += dt;
       sx += (P.tx - sx) * Math.min(1, dt * 2.6);
       sy += (P.ty - sy) * Math.min(1, dt * 2.6);
-      drawBg();
+      drawBg(dt);
       raf = window.requestAnimationFrame(loop);
     }
     function start() {
@@ -843,14 +982,48 @@ body {
   initBgFx();
   makePetals();
 
-  /* ---------- Тап по сердцу ---------- */
-  var revealed = false;
+  /* ---------- Тап по сердцу: три секретные строки ---------- */
+  var SECRETS = [
+    'Если ты сейчас улыбнулась — значит, всё не зря',
+    'Тук-тук… это моё сердце стучит для тебя',
+    'А ещё я очень по тебе скучаю'
+  ];
+  var taps = 0, secretIdx = 0, revealed = false;
+
+  function setSecret(i, instant) {
+    secretIdx = i;
+    if (dots) {
+      var ds = dots.children;
+      for (var k = 0; k < ds.length; k++) ds[k].className = (k === i) ? 'on' : '';
+    }
+    if (!secretLine) return;
+    var txt = SECRETS[i];
+    if (instant || reduce || !secretLine.animate) { secretLine.textContent = txt; return; }
+    try {
+      var out = secretLine.animate([
+        { opacity: 1, transform: 'translateY(0)' },
+        { opacity: 0, transform: 'translateY(-6px)' }
+      ], { duration: 150, easing: 'ease-in', fill: 'forwards' });
+      out.onfinish = function () {
+        try { out.cancel(); } catch (e) {}
+        secretLine.textContent = txt;
+        secretLine.animate([
+          { opacity: 0, transform: 'translateY(6px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 280, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'both' });
+      };
+    } catch (e) { secretLine.textContent = txt; }
+  }
+
   function onTap() {
+    taps++;
     if (heartCtl) heartCtl.tap();
     try {
       var r = heartStage.getBoundingClientRect();
       burst(r.left + r.width / 2, r.top + r.height * 0.46, 32);
     } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+    if (soundOn && actx) { try { chimeSound(actx); } catch (e) {} }
     if (!revealed) {
       revealed = true;
       if (hint) hint.classList.add('is-gone');
@@ -858,9 +1031,117 @@ body {
         secret.classList.add('is-on');
         secret.removeAttribute('aria-hidden');
       }
+      if (dots) dots.classList.add('is-on');
+      setSecret(0, true);
+    } else {
+      setSecret((secretIdx + 1) % SECRETS.length, false);
     }
   }
   if (heartHit) heartHit.addEventListener('click', onTap);
+
+  /* ---------- Звук по желанию: сердцебиение и отклики (WebAudio, без файлов) ---------- */
+  var actx = null, soundOn = false, beatTimer = 0, mascotDelay = 0, mascotInt = 0;
+
+  function audioCtx() {
+    if (actx) return actx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { actx = new AC(); } catch (e) { actx = null; }
+    return actx;
+  }
+  function tone(ac, when, freq, freqEnd, dur, vol, type) {
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, when);
+    if (freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd, when + dur * 0.8);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(vol, when + 0.014);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(when); o.stop(when + dur + 0.03);
+  }
+  function beatSound(ac) {
+    var t = ac.currentTime + 0.03;
+    tone(ac, t, 64, 40, 0.24, 0.14);
+    tone(ac, t + 0.24, 54, 36, 0.2, 0.085);
+  }
+  function chimeSound(ac) {
+    var t = ac.currentTime + 0.01;
+    tone(ac, t, 880, 880, 0.26, 0.05);
+    tone(ac, t + 0.09, 1174.7, 1174.7, 0.28, 0.045);
+    tone(ac, t + 0.18, 1568, 1568, 0.32, 0.035);
+  }
+  function bonkSound(ac) {
+    var t = ac.currentTime + 0.01;
+    tone(ac, t, 180, 70, 0.14, 0.16, 'triangle');
+    tone(ac, t + 0.012, 90, 50, 0.2, 0.1);
+  }
+  function scheduleMascotBonks() {
+    clearTimeout(mascotDelay); clearInterval(mascotInt);
+    mascotDelay = 0; mascotInt = 0;
+    if (reduce || !soundOn || !actx) return;
+    var delay = 3560;
+    try {
+      var h = document.querySelector('.mascot .m-head');
+      var an = h && h.getAnimations ? h.getAnimations() : null;
+      if (an && an.length && an[0].currentTime != null) {
+        var ph = an[0].currentTime % 4800;
+        delay = (3552 - ph + 4800) % 4800;
+        if (delay < 80) delay += 4800;
+      }
+    } catch (e) {}
+    mascotDelay = setTimeout(function () {
+      if (soundOn && actx) { try { bonkSound(actx); } catch (e) {} }
+      mascotInt = setInterval(function () {
+        if (soundOn && actx) { try { bonkSound(actx); } catch (e) {} }
+      }, 4800);
+    }, delay);
+  }
+  function startHeartbeat() {
+    if (!soundOn) return;
+    var ac = audioCtx();
+    if (!ac) return;
+    try { if (ac.state === 'suspended') ac.resume(); } catch (e) {}
+    clearTimeout(beatTimer);
+    if (reduce) return;
+    beatSound(ac);
+    beatTimer = setTimeout(startHeartbeat, 1450);
+  }
+  function startSound() {
+    startHeartbeat();
+    scheduleMascotBonks();
+  }
+  function stopSoundTimers() {
+    clearTimeout(beatTimer); clearTimeout(mascotDelay); clearInterval(mascotInt);
+    beatTimer = 0; mascotDelay = 0; mascotInt = 0;
+  }
+  function setSound(on, silent) {
+    soundOn = !!on;
+    if (soundBtn) {
+      soundBtn.classList.toggle('is-on', soundOn);
+      soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+      soundBtn.setAttribute('aria-label', soundOn ? 'Выключить звук' : 'Включить звук');
+    }
+    if (!silent) { try { localStorage.setItem('heart-sound', soundOn ? '1' : '0'); } catch (e) {} }
+    stopSoundTimers();
+    if (soundOn) startSound();
+  }
+  if (soundBtn) {
+    try {
+      if (localStorage.getItem('heart-sound') === '1') {
+        soundOn = true;
+        soundBtn.classList.add('is-on');
+        soundBtn.setAttribute('aria-pressed', 'true');
+        soundBtn.setAttribute('aria-label', 'Выключить звук');
+        var kickSound = function () {
+          document.removeEventListener('pointerdown', kickSound);
+          if (soundOn) startSound();
+        };
+        document.addEventListener('pointerdown', kickSound);
+      }
+    } catch (e) {}
+    soundBtn.addEventListener('click', function () { setSound(!soundOn); });
+  }
 
   /* ---------- Маскот: бьётся головой о стол (и по клику тоже) ---------- */
   var mascot = $('#mascot');
@@ -874,9 +1155,12 @@ body {
         var r = mascot.getBoundingClientRect();
         burst(r.left + r.width * 0.38, r.top + r.height * 0.52, 9);
       } catch (e) {}
+      try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {}
+      if (soundOn && actx) { try { bonkSound(actx); } catch (e) {} }
       setTimeout(function () {
         mascot.classList.remove('is-bonk');
         bonking = false;
+        if (soundOn) scheduleMascotBonks();
       }, 920);
     });
   }
